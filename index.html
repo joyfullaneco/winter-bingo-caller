@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Winter Bingo Caller | JoyfulLaneCo</title>
+<meta name="theme-color" content="#E8337F">
+<style>
+@font-face{font-family:Lucky;src:url(fonts/LuckiestGuy.ttf)}
+@font-face{font-family:Nunito;src:url(fonts/Nunito.ttf)}
+:root{--pink:#E8337F;--purple:#7C4DFF;--sun:#FFC531;--orange:#FF7A2F;--mint:#14B8A0;--ink:#2b2140}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+ background:radial-gradient(circle at 10% 10%,#ffe3f0 0 18%,transparent 19%),radial-gradient(circle at 90% 6%,#efe6ff 0 15%,transparent 16%),
+ radial-gradient(circle at 92% 92%,#fff3cf 0 16%,transparent 17%),radial-gradient(circle at 6% 94%,#dcfaf2 0 15%,transparent 16%),#fffdfb}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:Lucky;letter-spacing:1px;text-align:center;line-height:1;font-size:clamp(34px,7vw,64px);color:var(--pink)}
+h1 span{color:var(--purple)}
+.sub{text-align:center;font-weight:800;color:#6b5f86;margin:6px 0 14px}
+.levels{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.levels button,.tool{font:900 15px Nunito;border:3px solid var(--c);color:var(--c);background:#fff;border-radius:40px;padding:9px 16px;cursor:pointer}
+.levels button.on{background:var(--c);color:#fff}
+.stage{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:26px;border:4px solid var(--purple);padding:16px;box-shadow:0 8px 0 #e9dcff}
+.now{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:330px;text-align:center}
+.big{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:clamp(110px,22vw,190px);line-height:1.05}
+.name{font-family:Lucky;letter-spacing:1px;font-size:clamp(34px,6vw,56px);color:var(--pink);margin-top:6px}
+.es{font-weight:900;font-size:20px;color:var(--purple);min-height:26px}
+.count{font-weight:900;color:#6b5f86;margin-top:8px}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.call{display:block;width:100%;margin-top:14px;font-family:Lucky;letter-spacing:1px;font-size:clamp(28px,5vw,40px);color:#fff;border:0;border-radius:22px;padding:16px 10px 10px;cursor:pointer;
+ background:linear-gradient(90deg,var(--orange),var(--pink));box-shadow:0 7px 0 #b81f5d}
+.call:active{transform:translateY(5px);box-shadow:0 2px 0 #b81f5d}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.tool{--c:var(--mint);font-size:14px;padding:8px 13px}
+.tool.on{background:var(--c);color:#fff}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px}
+.tile{border:3px solid #eee6fb;border-radius:14px;text-align:center;padding:6px 3px;background:#fff;opacity:.55;transition:.25s}
+.tile .e{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:30px;line-height:1.1}
+.tile .t{font:800 11px Nunito;line-height:1.1}
+.tile.hit{opacity:1;border-color:var(--sun);background:#fff8dc;box-shadow:0 3px 0 #f2c23a}
+.tile.last{border-color:var(--pink);background:#ffe9f2;box-shadow:0 3px 0 #f0a6c6}
+.bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bh b{font-family:Lucky;letter-spacing:1px;font-size:24px;color:var(--purple)}
+.foot{text-align:center;font-weight:800;color:#9a8fb0;font-size:13px;margin-top:18px}
+body.tv .wrap{max-width:none}
+body.tv .big{font-size:min(30vh,300px)}
+body.tv .name{font-size:min(9vh,90px)}
+.done{font-family:Lucky;color:var(--mint);font-size:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>WINTER <span>BINGO</span></h1>
+  <div class="sub">Free Bingo Caller • Tap CALL NEXT and play!</div>
+  <div class="levels" id="levels"></div>
+  <div class="stage">
+    <div class="panel">
+      <div class="now" id="now">
+        <div class="big">❄️</div>
+        <div class="name">READY?</div>
+        <div class="es"></div>
+        <div class="count" id="count">Pick a level, then tap CALL NEXT</div>
+      </div>
+      <button class="call" id="call">CALL NEXT</button>
+      <div class="tools">
+        <button class="tool on" id="voice">🔊 Voice on</button>
+        <button class="tool" id="spanish" style="--c:var(--purple)">🌎 Spanish</button>
+        <button class="tool" id="undo" style="--c:var(--orange)">↩ Undo</button>
+        <button class="tool" id="reset" style="--c:var(--pink)">⟲ New game</button>
+        <button class="tool" id="tv" style="--c:var(--purple)">📺 TV mode</button>
+      </div>
+    </div>
+    <div class="panel" style="border-color:var(--pink);box-shadow:0 8px 0 #ffd3e5">
+      <div class="bh"><b>CALLED BOARD</b><span class="count" id="count2" style="margin:0"></span></div>
+      <div class="board" id="board"></div>
+    </div>
+  </div>
+  <div class="foot">Winter Bingo by JoyfulLaneCo • Works on phones, tablets, laptops and classroom screens</div>
+</div>
+<script>
+const ITEMS=[["⛄","Snowman","Muñeco de nieve"],["❄️","Snowflake","Copo de nieve"],["🧤","Mittens","Mitones"],["🧣","Scarf","Bufanda"],["🧥","Winter Coat","Abrigo"],["🧦","Cozy Socks","Calcetines"],["🥾","Snow Boots","Botas de nieve"],["🛷","Sled","Trineo"],["⛸️","Ice Skate","Patín de hielo"],["🎿","Skis","Esquís"],["🏂","Snowboard","Snowboard"],["⛷️","Skier","Esquiador"],["🏒","Hockey","Hockey"],["🐧","Penguin","Pingüino"],["🐻‍❄️","Polar Bear","Oso polar"],["🦌","Deer","Venado"],["🦊","Fox","Zorro"],["🦉","Owl","Búho"],["🐰","Bunny","Conejo"],["🐿️","Squirrel","Ardilla"],["🐦","Bird","Pájaro"],["☕","Hot Cocoa","Chocolate caliente"],["🍪","Cookie","Galleta"],["🧁","Cupcake","Pastelito"],["🍲","Soup","Sopa"],["🥧","Pie","Tarta"],["🍫","Chocolate","Chocolate"],["🍿","Popcorn","Palomitas"],["🌲","Pine Tree","Pino"],["🏔️","Mountain","Montaña"],["🌨️","Snow Cloud","Nube de nieve"],["🌙","Moon","Luna"],["⭐","Star","Estrella"],["🔥","Cozy Fire","Fuego"],["🕯️","Candle","Vela"],["🧊","Ice","Hielo"],["🛖","Cabin","Cabaña"],["📚","Books","Libros"],["🧩","Puzzle","Rompecabezas"],["🧸","Teddy Bear","Osito de peluche"]];
+const EASY=["Snowman","Snowflake","Mittens","Scarf","Sled","Penguin","Polar Bear","Fox","Owl","Bunny","Hot Cocoa","Cookie","Pine Tree","Moon","Star","Teddy Bear"];
+const MID=EASY.concat(["Winter Coat","Cozy Socks","Snow Boots","Ice Skate","Skis","Deer","Squirrel","Cupcake","Cabin","Snow Cloud","Candle","Books"]);
+const LEVELS=[["Level 1 • 3x3",EASY,"#E8337F"],["Level 2 • 4x4",MID,"#7C4DFF"],["Level 3 • 5x5",ITEMS.map(i=>i[1]),"#FF7A2F"]];
+const byName=Object.fromEntries(ITEMS.map(i=>[i[1],i]));
+let level=2,deck=[],called=[],voice=true,spanish=false;
+const $=id=>document.getElementById(id);
+function store(){try{localStorage.setItem('wbc',JSON.stringify({level,called,voice,spanish}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('wbc')||'null');if(s){level=s.level;called=s.called||[];voice=s.voice!==false;spanish=!!s.spanish}}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pool(){return LEVELS[level][1]}
+function rebuildDeck(){deck=shuffle(pool().filter(n=>!called.includes(n)))}
+function drawLevels(){$('levels').innerHTML=LEVELS.map((l,i)=>`<button style="--c:${l[2]}" class="${i===level?'on':''}" data-l="${i}">${l[0]}</button>`).join('');
+ document.querySelectorAll('#levels button').forEach(b=>b.onclick=()=>{if(called.length&&!confirm('Start a new game at this level?'))return;level=+b.dataset.l;called=[];rebuildDeck();render();store()})}
+function render(){drawLevels();const p=pool();
+ $('board').innerHTML=p.map(n=>{const it=byName[n];const cls=called.includes(n)?(n===called[called.length-1]?'tile hit last':'tile hit'):'tile';return `<div class="${cls}"><div class="e">${it[0]}</div><div class="t">${spanish?it[2]:it[1]}</div></div>`}).join('');
+ const c=`${called.length} of ${p.length} called`;$('count2').textContent=c;
+ if(called.length){const it=byName[called[called.length-1]];show(it,false)}else{$('now').innerHTML=`<div class="big">❄️</div><div class="name">READY?</div><div class="es"></div><div class="count">Pick a level, then tap CALL NEXT</div>`}
+ $('voice').textContent=voice?'🔊 Voice on':'🔇 Voice off';$('voice').classList.toggle('on',voice);$('spanish').classList.toggle('on',spanish)}
+function show(it,anim){const p=pool();$('now').innerHTML=`<div class="big ${anim?'pop':''}">${it[0]}</div><div class="name">${it[1].toUpperCase()}</div><div class="es">${spanish?it[2]:''}</div><div class="count">${called.length} of ${p.length} called</div>`}
+function speak(it){if(!voice||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(spanish?`${it[1]}. ${it[2]}`:it[1]);u.rate=.9;speechSynthesis.speak(u)}
+$('call').onclick=()=>{if(!deck.length){$('now').innerHTML=`<div class="big">🏆</div><div class="done">ALL PICTURES CALLED!</div><div class="count">Tap New game to play again</div>`;return}
+ const n=deck.pop();called.push(n);store();render();show(byName[n],true);speak(byName[n])};
+$('undo').onclick=()=>{if(!called.length)return;called.pop();rebuildDeck();render();store()};
+$('reset').onclick=()=>{if(called.length&&!confirm('Start a new game?'))return;called=[];rebuildDeck();render();store()};
+$('voice').onclick=()=>{voice=!voice;render();store()};
+$('spanish').onclick=()=>{spanish=!spanish;render();store()};
+$('tv').onclick=()=>{document.body.classList.toggle('tv');$('tv').classList.toggle('on');if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})};
+document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();$('call').click()}});
+load();rebuildDeck();render();
+</script>
+</body>
+</html>
